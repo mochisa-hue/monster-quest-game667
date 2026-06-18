@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Monster Quest</title>
+<style>
+body{
+background:#111;
+color:white;
+text-align:center;
+font-family:Arial;
+}
+canvas{
+border:3px solid white;
+background:#222;
+}
+button{
+padding:10px;
+margin:5px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>⚔️ Monster Quest ⚔️</h1>
+
+<p>WASD = Move | SPACE = Attack | B = Blacksmith</p>
+
+<canvas id="game" width="900" height="500"></canvas>
+
+<br>
+
+<button onclick="upgrade()">🔨 Upgrade Weapon</button>
+<button onclick="sell()">💰 Sell Weapon</button>
+<button onclick="nextBiome()">🌎 Next Biome</button>
+
+<p id="info"></p>
+
+
+<script>
+
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+
+let player={
+x:450,
+y:250,
+hp:100,
+damage:15,
+gold:0,
+weapon:1
+};
+
+
+let biomes=[
+{
+name:"Forest",
+color:"green",
+enemy:"Slime",
+hp:40
+},
+{
+name:"Desert",
+color:"orange",
+enemy:"Scorpion",
+hp:80
+},
+{
+name:"Volcano",
+color:"red",
+enemy:"Demon",
+hp:120
+}
+];
+
+
+let biome=0;
+
+let enemies=[];
+
+let boss=null;
+
+
+function spawnEnemies(){
+
+enemies=[];
+
+for(let i=0;i<6;i++){
+
+enemies.push({
+
+x:Math.random()*850,
+y:Math.random()*450,
+hp:biomes[biome].hp
+
+});
+
+}
+
+}
+
+
+spawnEnemies();
+
+
+
+let keys={};
+
+
+document.onkeydown=e=>{
+
+keys[e.key.toLowerCase()]=true;
+
+
+if(e.code=="Space")
+attack();
+
+
+if(e.key.toLowerCase()=="b")
+alert("Blacksmith: Upgrade costs 50 gold!");
+
+}
+
+
+
+document.onkeyup=e=>{
+keys[e.key.toLowerCase()]=false;
+}
+
+
+
+
+function attack(){
+
+enemies.forEach(e=>{
+
+let d=Math.hypot(player.x-e.x,player.y-e.y);
+
+if(d<70){
+
+e.hp-=player.damage;
+
+if(e.hp<=0){
+
+player.gold+=25;
+
+e.x=Math.random()*850;
+e.y=Math.random()*450;
+e.hp=biomes[biome].hp;
+
+}
+
+}
+
+});
+
+
+
+if(boss){
+
+let d=Math.hypot(player.x-boss.x,player.y-boss.y);
+
+if(d<100){
+
+boss.hp-=player.damage;
+
+}
+
+}
+
+}
+
+
+
+
+
+function upgrade(){
+
+if(player.gold>=50){
+
+player.gold-=50;
+player.damage+=10;
+player.weapon++;
+
+alert("Weapon upgraded!");
+
+}
+
+else alert("Need 50 gold");
+
+}
+
+
+
+
+function sell(){
+
+player.gold+=30;
+alert("Sold weapon!");
+
+}
+
+
+
+
+function nextBiome(){
+
+biome++;
+
+if(biome>2){
+
+biome=2;
+
+boss={
+x:400,
+y:80,
+hp:500
+};
+
+alert("👑 FINAL BOSS APPEARED!");
+
+}
+
+spawnEnemies();
+
+}
+
+
+
+
+function update(){
+
+
+if(keys.w)player.y-=4;
+if(keys.s)player.y+=4;
+if(keys.a)player.x-=4;
+if(keys.d)player.x+=4;
+
+
+}
+
+
+
+function draw(){
+
+
+ctx.fillStyle=biomes[biome].color;
+
+ctx.fillRect(0,0,900,500);
+
+
+
+ctx.fillStyle="cyan";
+
+ctx.fillRect(player.x,player.y,30,30);
+
+
+
+
+enemies.forEach(e=>{
+
+ctx.fillStyle="white";
+
+ctx.fillRect(e.x,e.y,25,25);
+
+
+ctx.fillText(
+biomes[biome].enemy+" "+e.hp,
+e.x,
+e.y-5
+);
+
+});
+
+
+
+if(boss){
+
+ctx.fillStyle="purple";
+
+ctx.fillRect(
+boss.x,
+boss.y,
+100,
+100
+);
+
+
+ctx.fillStyle="white";
+
+ctx.fillText(
+"FINAL BOSS "+boss.hp,
+boss.x,
+boss.y-10
+);
+
+
+if(boss.hp<=0){
+
+alert("YOU WON THE GAME!");
+
+boss=null;
+
+}
+
+}
+
+
+
+document.getElementById("info").innerHTML=
+
+"Biome: "+biomes[biome].name+
+" | Weapon Lv "+player.weapon+
+" | Damage "+player.damage+
+" | Gold "+player.gold;
+
+
+
+}
+
+
+
+
+function loop(){
+
+update();
+draw();
+
+requestAnimationFrame(loop);
+
+}
+
+
+loop();
+
+
+</script>
+
+</body>
+</html>
